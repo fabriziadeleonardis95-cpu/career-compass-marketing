@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>amenitiz — career compass — marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:        #507FE6;
+    --blue-dark:   #2D58B8;
+    --blue-darker: #1A3A8A;
+    --blue-light:  #7BA3EF;
+    --blue-pale:   #D6E4FB;
+    --blue-bg:     #EEF4FF;
+    --gold:        #C9A96E;
+    --gold-light:  #E8D5B0;
+    --white:       #FFFFFF;
+    --gray-50:     #F7F9FE;
+    --gray-100:    #EBF0FA;
+    --gray-200:    #CFDAF5;
+    --gray-400:    #8FA6D4;
+    --gray-600:    #4A6199;
+    --gray-900:    #0D1F4A;
+    --font:        'DM Sans', sans-serif;
+    --radius:      16px;
+    --radius-sm:   10px;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── LOGIN GATE ── */
+  #gate {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--blue-darker);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #gate.hidden { display: none; }
+
+  .gate-bg {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .gate-blob {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .gb1 { width: 400px; height: 320px; top: -80px; left: -60px; border-radius: 60% 40% 70% 30%; }
+  .gb2 { width: 280px; height: 220px; bottom: -40px; right: -40px; border-radius: 40% 60% 30% 70%; }
+  .gb3 { width: 160px; height: 160px; top: 40%; left: 60%; border-radius: 50%; background: rgba(201,169,110,0.06); }
+  .gate-deco-tl {
+    position: absolute; top: 32px; left: 32px; opacity: 0.25;
+  }
+  .gate-deco-br {
+    position: absolute; bottom: 32px; right: 32px; opacity: 0.2;
+  }
+
+  .gate-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 40px 36px 36px;
+    width: 100%; max-width: 400px;
+    backdrop-filter: blur(12px);
+    animation: gateIn .4s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes gateIn {
+    from { opacity:0; transform: translateY(16px) scale(.98); }
+    to   { opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .gate-logo {
+    font-size: 18px; font-weight: 300; color: var(--white);
+    letter-spacing: -.01em; margin-bottom: 4px;
+  }
+  .gate-title {
+    font-size: 22px; font-weight: 500; color: var(--white);
+    margin-bottom: 6px; line-height: 1.2;
+  }
+  .gate-sub {
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    margin-bottom: 28px; line-height: 1.5;
+  }
+
+  .gate-field { margin-bottom: 14px; }
+  .gate-label {
+    display: block; font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: rgba(255,255,255,0.5); margin-bottom: 6px;
+  }
+  .gate-input {
+    width: 100%; padding: 11px 14px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    font-family: var(--font); font-size: 14px;
+    color: var(--white);
+    outline: none; transition: border-color .15s, background .15s;
+  }
+  .gate-input::placeholder { color: rgba(255,255,255,0.3); }
+  .gate-input:focus {
+    border-color: rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.12);
+  }
+  .gate-input.error { border-color: #F08080; }
+
+  .gate-error {
+    font-size: 12px; color: #F08080;
+    margin-top: 8px; min-height: 18px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .gate-error::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #F08080; flex-shrink: 0; }
+  .gate-error:empty { display: none; }
+  .gate-error:empty::before { display: none; }
+
+  .gate-btn {
+    width: 100%; margin-top: 20px;
+    padding: 13px;
+    background: var(--blue);
+    border: none; border-radius: 10px;
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    color: var(--white); cursor: pointer;
+    transition: background .15s, transform .1s;
+    letter-spacing: .01em;
+  }
+  .gate-btn:hover { background: var(--blue-dark); }
+  .gate-btn:active { transform: scale(.99); }
+
+  .gate-hint {
+    margin-top: 16px; text-align: center;
+    font-size: 11.5px; color: rgba(255,255,255,0.3);
+    line-height: 1.5;
+  }
+
+  /* ── APP (hidden until auth) ── */
+  #app { display: none; }
+  #app.visible { display: block; }
+
+  /* ── Header ── */
+  header {
+    background: var(--blue);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+  }
+  .header-bg { position: absolute; inset: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.08); }
+  .blob-1 { width: 180px; height: 140px; top: -40px; left: 60px; border-radius: 60% 40% 70% 30%; }
+  .blob-2 { width: 120px; height: 100px; top: 10px; right: 200px; border-radius: 40% 60% 30% 70%; }
+  .blob-3 { width: 80px; height: 80px; bottom: -20px; right: 80px; border-radius: 50%; }
+  .deco-svg { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+  .header-inner {
+    position: relative; z-index: 1;
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%;
+  }
+  .logo { font-size: 20px; font-weight: 300; color: var(--white); letter-spacing: -.01em; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .header-tag { font-size: 12px; font-weight: 400; color: rgba(255,255,255,0.7); letter-spacing: .02em; }
+  .logout-btn {
+    font-size: 11.5px; font-weight: 400; color: rgba(255,255,255,0.5);
+    background: none; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 4px 12px; cursor: pointer;
+    font-family: var(--font); transition: all .15s; letter-spacing: .01em;
+  }
+  .logout-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.5); }
+
+  /* ── Container ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* ── Role selector ── */
+  .selector-wrap { margin-bottom: 24px; }
+  .section-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--gray-400); margin-bottom: 10px;
+  }
+  .role-groups { display: flex; flex-direction: column; gap: 8px; }
+  .role-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .group-tag {
+    font-size: 10px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--gray-400); min-width: 56px;
+  }
+  .role-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 12.5px;
+    font-family: var(--font); cursor: pointer;
+    border: 1.5px solid var(--gray-200); color: var(--gray-600);
+    background: var(--white); transition: all .15s; font-weight: 400;
+  }
+  .role-btn:hover { border-color: var(--blue-light); color: var(--blue); background: var(--blue-bg); }
+  .role-btn.active { border-color: var(--blue); background: var(--blue); color: var(--white); font-weight: 500; }
+
+  /* ── Journey card ── */
+  .journey-card {
+    background: var(--blue); border-radius: var(--radius);
+    padding: 20px 24px 18px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .journey-card .blob { background: rgba(255,255,255,0.06); }
+  .journey-card .jb1 { width: 160px; height: 120px; top: -30px; right: 40px; border-radius: 50% 40% 60% 50%; }
+  .journey-card .jb2 { width: 80px; height: 80px; bottom: -20px; left: 20px; border-radius: 40% 60% 50% 60%; }
+  .journey-deco { position: absolute; right: 20px; bottom: 10px; opacity: 0.3; }
+  .journey-label {
+    font-size: 11px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .08em; color: rgba(255,255,255,0.6); margin-bottom: 14px;
+    position: relative; z-index: 1;
+  }
+  .journey {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding-bottom: 2px; position: relative; z-index: 1;
+  }
+  .jstep { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .jcircle {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; flex-shrink: 0;
+  }
+  .j-past    { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); border: 1.5px solid rgba(255,255,255,0.2); }
+  .j-current { background: var(--white); color: var(--blue); border: 2px solid var(--white); font-weight: 600; }
+  .j-next    { background: rgba(255,255,255,0.25); color: var(--white); border: 2px solid rgba(255,255,255,0.5); }
+  .j-future  { background: transparent; color: rgba(255,255,255,0.35); border: 1.5px dashed rgba(255,255,255,0.2); }
+  .jlabel { font-size: 10px; color: rgba(255,255,255,0.5); text-align: center; margin-top: 6px; max-width: 80px; line-height: 1.3; }
+  .jlabel.current { color: var(--white); font-weight: 500; }
+  .jlabel.next    { color: rgba(255,255,255,0.75); }
+  .jarrow { width: 24px; height: 2px; background: rgba(255,255,255,0.2); flex-shrink: 0; position: relative; margin-bottom: 20px; }
+  .jarrow::after { content:''; position: absolute; right: -5px; top: -4px; border-left: 8px solid rgba(255,255,255,0.2); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+  .jarrow.active { background: rgba(255,255,255,0.5); }
+  .jarrow.active::after { border-left-color: rgba(255,255,255,0.5); }
+
+  /* ── Role summary ── */
+  .role-summary {
+    background: var(--white); border: 1px solid var(--gray-100);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    margin-bottom: 16px; font-size: 13.5px; color: var(--gray-600); line-height: 1.6;
+    border-left: 3px solid var(--blue);
+  }
+  .role-summary strong { color: var(--blue-dark); font-weight: 500; display: block; margin-bottom: 3px; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--gray-100);
+  }
+  .leg { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--gray-600); }
+  .ldot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ── Comparison ── */
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .col-header { padding: 10px 14px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .col-now  { background: var(--blue); color: var(--white); }
+  .col-next { background: var(--blue-pale); color: var(--blue-dark); }
+  .col-body { border: 1px solid var(--gray-100); border-top: none; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--white); }
+  .comp-row { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); }
+  .comp-row:last-child { border-bottom: none; }
+  .comp-name { font-size: 12.5px; font-weight: 500; color: var(--gray-900); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .comp-desc { font-size: 12px; color: var(--gray-600); line-height: 1.55; }
+  .comp-na   { font-size: 12px; color: var(--gray-400); font-style: italic; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 400; white-space: nowrap; }
+  .b-u   { background: var(--blue-bg); color: var(--blue-dark); }
+  .b-r   { background: #EDF4FF; color: var(--blue-darker); border: 1px solid var(--blue-pale); }
+  .b-s   { background: #FFF8ED; color: #7A4F00; }
+  .b-new { background: var(--gold-light); color: #5C3A00; font-weight: 500; }
+
+  @media (max-width: 700px) {
+    .comparison { grid-template-columns: 1fr; }
+    .header-inner { padding: 14px 20px; }
+    .container { padding: 16px 16px 40px; }
+    .gate-card { padding: 32px 24px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-bg">
+    <div class="gate-blob gb1"></div>
+    <div class="gate-blob gb2"></div>
+    <div class="gate-blob gb3"></div>
+    <svg class="gate-deco-tl" width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <path d="M24 3 L26 22 L45 24 L26 26 L24 45 L22 26 L3 24 L22 22 Z" stroke="#C9A96E" stroke-width="1" fill="none"/>
+    </svg>
+    <svg class="gate-deco-br" width="80" height="40" viewBox="0 0 80 40" fill="none">
+      <path d="M4 20 Q20 4 40 20 Q60 36 76 20" stroke="#C9A96E" stroke-width="1" fill="none"/>
+      <path d="M12 28 Q28 12 48 28" stroke="#C9A96E" stroke-width="0.8" fill="none" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <div class="gate-card">
+    <div class="gate-logo">amenitiz</div>
+    <div class="gate-title">Career Compass</div>
+    <div class="gate-sub">Sign in with your Amenitiz email to access your career framework.</div>
+
+    <div class="gate-field">
+      <label class="gate-label" for="gate-email">Work email</label>
+      <input class="gate-input" type="email" id="gate-email" placeholder="you@amenitiz.com" autocomplete="email">
+    </div>
+
+    <div class="gate-field">
+      <label class="gate-label" for="gate-password">Password</label>
+      <input class="gate-input" type="password" id="gate-password" placeholder="••••••••••••" autocomplete="current-password">
+    </div>
+
+    <div class="gate-error" id="gate-error"></div>
+
+    <button class="gate-btn" id="gate-submit">Access Career Compass</button>
+
+    <div class="gate-hint">Access restricted to @amenitiz.com accounts</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+
+<header>
+  <div class="header-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <svg class="deco-svg" width="60" height="60" viewBox="0 0 60 60" fill="none">
+      <path d="M30 4 L32 28 L56 30 L32 32 L30 56 L28 32 L4 30 L28 28 Z" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.6"/>
+    </svg>
+  </div>
+  <div class="header-inner">
+    <div class="logo">amenitiz</div>
+    <div class="header-right">
+      <div class="header-tag">career compass — marketing</div>
+      <button class="logout-btn" id="logout-btn">sign out</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="selector-wrap">
+    <div class="section-label">select your role</div>
+    <div class="role-groups" id="roleGroups"></div>
+  </div>
+
+  <div class="journey-card">
+    <div class="blob jb1"></div>
+    <div class="blob jb2"></div>
+    <svg class="journey-deco" width="50" height="50" viewBox="0 0 50 50" fill="none">
+      <path d="M10 25 Q18 8 25 25 Q32 42 40 25" stroke="#C9A96E" stroke-width="1.2" fill="none"/>
+      <path d="M15 35 Q22 18 30 35" stroke="#C9A96E" stroke-width="1" fill="none" opacity="0.5"/>
+    </svg>
+    <div class="journey-label">your career path</div>
+    <div class="journey" id="journey"></div>
+  </div>
+
+  <div class="role-summary" id="roleSummary"></div>
+
+  <div class="legend">
+    <div class="leg"><div class="ldot" style="background:#EEF4FF;border:1px solid #7BA3EF"></div>universal competency</div>
+    <div class="leg"><div class="ldot" style="background:#EDF4FF;border:1px solid #507FE6"></div>role-specific</div>
+    <div class="leg"><div class="ldot" style="background:#FFF8ED;border:1px solid #C9A96E"></div>seniority-gated</div>
+    <div class="leg"><div class="ldot" style="background:#E8D5B0;border:1px solid #C9A96E"></div>new at next level</div>
+  </div>
+
+  <div class="comparison" id="comparison"></div>
+
+</div>
+</div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+const PASS = 'Raisethebar';
+const DOMAIN = '@amenitiz.com';
+const SESSION_KEY = 'cc_mkt_auth';
+
+function checkSession() {
+  return sessionStorage.getItem(SESSION_KEY) === '1';
+}
+
+function unlock() {
+  sessionStorage.setItem(SESSION_KEY, '1');
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+}
+
+function lock() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById('gate').classList.remove('hidden');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('gate-email').value = '';
+  document.getElementById('gate-password').value = '';
+  document.getElementById('gate-error').textContent = '';
+}
+
+document.getElementById('gate-submit').addEventListener('click', function() {
+  const email = document.getElementById('gate-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('gate-password').value;
+  const errEl = document.getElementById('gate-error');
+  const emailEl = document.getElementById('gate-email');
+  const passEl  = document.getElementById('gate-password');
+
+  emailEl.classList.remove('error');
+  passEl.classList.remove('error');
+  errEl.textContent = '';
+
+  if (!email.endsWith(DOMAIN)) {
+    emailEl.classList.add('error');
+    errEl.textContent = 'Please use your @amenitiz.com email address.';
+    return;
+  }
+  if (pass !== PASS) {
+    passEl.classList.add('error');
+    errEl.textContent = 'Incorrect password. Please try again.';
+    return;
+  }
+  unlock();
+});
+
+// Allow Enter key on both fields
+['gate-email','gate-password'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.getElementById('gate-submit').click();
+  });
+});
+
+document.getElementById('logout-btn').addEventListener('click', lock);
+
+// Check existing session on load
+if (checkSession()) unlock();
+
+// ── APP ───────────────────────────────────────────────────────────────────────
+
+const U="Universal",R="Role-specific",S="Seniority-gated";
+
+const roles = {
+  senior_performance_marketing_manager: {
+    label: "Senior Performance Marketing Manager",
+    level: "IC3",
+    track: "IC",
+    nextId: "sr_performance_marketing_manager_expert",
+    nextLabel: "Sr Performance Marketing Manager Expert",
+    nextLevel: "IC4",
+    journeyIds: ["performance_marketing_manager", "senior_performance_marketing_manager", "sr_performance_marketing_manager_expert"],
+    summary: "Leads and optimises paid and organic marketing strategies to drive high-quality traffic and improve online visibility. Strategic and executional approach working closely with Growth, Content and Web teams.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Sets the standard for the function. Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure.",next:"Sets the standard for the function. Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team.",next:"Sets the standard for the function. Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Sets the standard for the function. Proactively solves customer problems and anticipates needs."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Previous ones and has expertise in attribution and tracking solutions.",next:"Mastery of all performance and growth disciplines outside of paid marketing. Defines attribution standards for the company."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Optimises systems for performance, identifying bottlenecks and implementing solutions.",next:"Drives performance-focused strategies across channels, ensuring scalability and efficiency at company level."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify improvements.",next:"Develops strategies to maximise ROI across all channels. Implements advanced tools and technologies to enhance performance."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Optimises processes and balances multiple priorities efficiently.",next:"Leads improvement initiatives and sets team productivity benchmarks. Analyses complex processes to identify strategic improvements."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes strategic initiatives, ensuring alignment with business goals."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions.",next:"Leverages market insights to shape performance marketing strategy and advise on business positioning."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation.",next:"Drives execution of complex multi-channel initiatives. Aligns plans with strategic objectives to maximise impact."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to meet customer needs.",next:"Aligns product expertise with strategic business objectives."},
+    ]
+  },
+  senior_cro_specialist: {
+    label: "Senior CRO Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "cro_expert",
+    nextLabel: "CRO Expert",
+    nextLevel: "IC4",
+    journeyIds: ["senior_cro_specialist", "cro_expert"],
+    summary: "Leads strategic CRO planning and execution, enhancing user experience and optimising conversion rates across digital platforms. Drives data-informed decisions and collaborates cross-functionally.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Sets the standard for the function. Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure.",next:"Sets the standard for the function. Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team.",next:"Sets the standard for the function. Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Sets the standard for the function. Proactively solves customer problems and anticipates needs."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Previous ones and has expertise in organic growth techniques and comprehensive growth marketing strategies.",next:"Mastery of experimentation and CRO methodology. Defines the testing framework for the company."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify performance improvements.",next:"Develops strategies to maximise conversion across all channels. Leads the most complex multi-touch optimisation programmes."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Optimises processes and balances multiple priorities efficiently.",next:"Leads improvement initiatives in the CRO function. Sets quality and efficiency benchmarks."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes the CRO strategy at company level. Ensures experimentation is embedded in all growth decisions."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions.",next:"Leverages deep knowledge of competitor conversion approaches to sharpen Amenitiz's optimisation strategy."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation.",next:"Drives execution of complex experimentation programmes. Aligns CRO plans with strategic growth objectives."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to meet customer needs.",next:"Aligns product expertise with strategic business objectives. Shapes product and UX decisions based on CRO insights."},
+    ]
+  },
+  cro_expert: {
+    label: "CRO Expert",
+    level: "IC4",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["senior_cro_specialist", "cro_expert"],
+    summary: "Expert-level CRO practitioner who defines the optimisation methodology for the company. Leads the most complex experimentation programmes and contributes to product and growth strategy.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Applies advanced analysis to drive insights and actionable strategies at team and company level."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Fully grasps company operations.",next:"Shapes business strategy with deep understanding of conversion economics and growth levers."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking.",next:"Drives CRO innovation across the organisation. Sets the standard for experimentation culture."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Champions user-centric optimisation. Ensures every conversion decision is built around customer value and experience."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Mastery of experimentation and CRO methodology. Defines the testing framework.",next:"Coaches the team on advanced experimentation methodology. Acts as the CRO technical authority."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Develops strategies to maximise conversion across all channels.",next:"Defines the multi-channel optimisation strategy and ensures it scales with company growth."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Leads improvement initiatives in the CRO function.",next:"Sets the operational excellence standard for experimentation. Drives continuous improvement culture."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes the CRO strategy at company level.",next:"Drives company growth strategy from a CRO perspective. Ensures conversion thinking is embedded in product and growth decisions."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Leverages deep knowledge of competitor conversion approaches.",next:"Develops comprehensive optimisation strategies based on market and customer intelligence."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Drives execution of complex experimentation programmes.",next:"Transforms strategic goals into comprehensive experimentation plans that drive significant conversion impact."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Aligns product expertise with strategic business objectives.",next:"Shapes product strategy based on CRO insights. Partners with Product and Design on UX and flow improvements."},
+    ]
+  },
+  seo_specialist: {
+    label: "SEO Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "seo_manager",
+    nextLabel: "SEO Manager",
+    nextLevel: "IC3",
+    journeyIds: ["seo_specialist", "seo_manager", "seo_expert"],
+    summary: "Supports the execution of SEO strategies at a tactical level. Focuses on keyword research, on-page SEO, content optimisation and link-building. Works closely with the SEO Manager to implement best practices.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Collects and interprets data to identify trends or patterns with supervision.",next:"Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Understands the company's organisational structure. Knows key SaaS and hospitality metrics (CAC, LTV, MRR, churn rate). Recognises the immediate impact of their work.",next:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Has expertise in search engine optimisation: on-page, off-page, technical SEO, backlinking.",next:"Previous ones and has expertise in organic growth techniques and comprehensive growth marketing strategies."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Identifies basic performance issues and applies simple optimisations.",next:"Identifies basic performance issues and applies simple optimisations. Builds toward more complex technical SEO problem-solving."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and basic performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises multiple SEO sub-channels (technical, content, off-page). Uses analytics to identify improvements."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Completes tasks on time with guidance. Prioritises daily work. Pays attention to detail.",next:"Optimises processes and balances multiple SEO priorities efficiently. Maintains high attention to detail."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns SEO projects with team and company priorities. Contributes to long-term organic growth planning."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses SEO market dynamics and competitor strategies to inform organic growth decisions."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed SEO plans, optimising resource allocation. Navigates uncertainty effectively."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Demonstrates basic understanding of product features and use cases.",next:"Applies in-depth product knowledge to SEO strategy. Ensures content and technical SEO align with product positioning."},
+    ]
+  },
+  seo_manager: {
+    label: "SEO Manager",
+    level: "IC3",
+    track: "IC",
+    nextId: "seo_expert",
+    nextLabel: "SEO Expert",
+    nextLevel: "IC4",
+    journeyIds: ["seo_specialist", "seo_manager", "seo_expert"],
+    summary: "Drives global SEO strategies that contribute to business growth. Oversees technical SEO, content optimisation, link-building strategies and ensures SEO performance aligns with company goals.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Sets the standard for the function. Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure.",next:"Sets the standard for the function. Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team.",next:"Sets the standard for the function. Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Sets the standard for the function. Proactively solves customer problems and anticipates needs."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Previous ones and has expertise in organic growth techniques and comprehensive growth marketing strategies.",next:"Mastery of all SEO disciplines. Defines the technical and strategic SEO standards for the company."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Identifies basic performance issues and applies simple optimisations.",next:"Optimises the full SEO system for performance. Diagnoses complex technical and content issues and implements strategic solutions."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple SEO sub-channels.",next:"Develops strategies to maximise organic ROI across all SEO channels. Leads the most complex technical SEO programmes."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Optimises processes and balances multiple SEO priorities efficiently.",next:"Leads SEO operational improvement initiatives. Sets quality and delivery benchmarks for the function."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns SEO projects with team and company priorities.",next:"Shapes the organic growth strategy at company level. Ensures SEO is embedded in product, content and commercial decisions."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses SEO market dynamics and competitor strategies.",next:"Leverages deep market intelligence to define Amenitiz's organic search positioning and competitive strategy."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed SEO plans, optimising resource allocation.",next:"Drives execution of complex organic growth programmes. Aligns SEO plans with strategic business objectives."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to SEO strategy.",next:"Aligns SEO expertise with product strategy. Shapes product and content decisions based on organic search insights."},
+    ]
+  },
+  seo_expert: {
+    label: "SEO Expert",
+    level: "IC4",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["seo_specialist", "seo_manager", "seo_expert"],
+    summary: "Expert SEO practitioner who owns the full organic search strategy. Defines the methodology, leads technical and strategic initiatives and drives organic growth at company level.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Applies advanced analysis to drive insights and actionable strategies at team and company level."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Fully grasps company operations.",next:"Shapes business strategy with deep understanding of organic growth economics and search market dynamics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking.",next:"Drives SEO innovation across the organisation. Sets the standard for organic growth thinking."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Champions SEO strategies that are customer-centric and built around search intent and user value."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Mastery of all SEO disciplines. Defines the technical and strategic SEO standards.",next:"Coaches the team on advanced SEO methodology. Acts as the ultimate SEO technical authority."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Optimises the full SEO system for performance.",next:"Drives performance-focused organic strategies across the organisation, ensuring scalability."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Develops strategies to maximise organic ROI across all SEO channels.",next:"Defines the full organic search strategy and ensures it scales with company growth."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Leads SEO operational improvement initiatives.",next:"Sets the operational excellence standard for the organic growth function."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes the organic growth strategy at company level.",next:"Drives company organic growth strategy. Aligns resources to achieve long-term organic acquisition and authority objectives."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Leverages deep market intelligence to define organic search positioning.",next:"Develops comprehensive organic strategies based on deep market understanding. Aligns business objectives with search opportunity."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Drives execution of complex organic growth programmes.",next:"Transforms strategic goals into comprehensive organic growth plans that drive significant impact."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Aligns SEO expertise with product strategy.",next:"Shapes product strategy based on organic search insights. Partners with Product and Content on SEO-led initiatives."},
+    ]
+  },
+  product_marketing_manager: {
+    label: "Product Marketing Manager",
+    level: "IC2",
+    track: "IC",
+    nextId: "senior_product_marketing_manager",
+    nextLabel: "Senior Product Marketing Manager",
+    nextLevel: "IC3",
+    journeyIds: ["product_marketing_manager", "senior_product_marketing_manager"],
+    summary: "Creates and executes go-to-market strategies for new product releases. Translates complex technical capabilities into clear, compelling value propositions. Works closely with Product, Sales and Marketing teams.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Collects and interprets data to identify trends or patterns with supervision.",next:"Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Understands the company's organisational structure. Knows key SaaS and hospitality metrics (CAC, LTV, MRR, churn rate). Recognises the immediate impact of their work.",next:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns PMM projects with team and company priorities. Contributes to long-term product growth planning."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses market dynamics to inform product positioning. Uses competitive intelligence to shape go-to-market strategy."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Actively listens to customer feedback and uses it to inform planning. Focuses on delivering value throughout the customer journey.",next:"Creates detailed go-to-market plans, optimising resource allocation. Proactively solves customer problems and anticipates needs."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Demonstrates basic understanding of product features and use cases. Communicates product value proposition effectively.",next:"Applies in-depth product knowledge to meet customer needs. Aligns product knowledge with customer solutions and business goals."},
+    ]
+  },
+  senior_product_marketing_manager: {
+    label: "Senior Product Marketing Manager",
+    level: "IC3",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["product_marketing_manager", "senior_product_marketing_manager"],
+    summary: "Key driver of product-led growth strategies. Enhances customer retention and drives inbound revenue growth. Leads cross-functional initiatives aimed at improving product-market fit and increasing upsell revenue.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Sets the standard for the function. Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure.",next:"Sets the standard for the function. Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team.",next:"Sets the standard for the function. Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Sets the standard for the function. Proactively solves customer problems and anticipates needs."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns PMM projects with team and company priorities. Contributes to long-term product growth planning.",next:"Shapes product marketing strategy at company level. Drives alignment between product, sales and marketing on go-to-market."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform product positioning. Uses competitive intelligence to shape go-to-market strategy.",next:"Leverages deep market intelligence to define product positioning and competitive strategy. Shapes product roadmap based on market insights."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed go-to-market plans. Proactively solves customer problems and anticipates needs.",next:"Drives execution of complex product launches and PLG initiatives. Aligns plans with strategic business objectives."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Applies in-depth product knowledge to meet customer needs.",next:"Aligns product expertise with strategic business objectives. Shapes product strategy based on market and customer insights."},
+    ]
+  },
+  lifecycle_specialist: {
+    label: "Lifecycle Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "sr_lifecycle_specialist",
+    nextLabel: "Sr Lifecycle Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["lifecycle_specialist", "sr_lifecycle_specialist", "lifecycle_manager"],
+    summary: "Executes and optimises lifecycle marketing programmes that drive customer activation, engagement, retention and expansion. Designs and delivers automated email and in-app flows, tracks engagement metrics and identifies opportunities to improve the customer journey.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Collects and interprets lifecycle data (open rates, CTR, conversion, churn signals) to identify trends or patterns with supervision.",next:"Applies advanced cohort analysis, funnel analysis and attribution to lifecycle data. Drives insights and actionable strategies. Builds dashboards and communicates performance clearly to leadership."},
+      {name:"Business Acumen",type:"Universal",now:"Understands key SaaS retention metrics: MRR, churn rate, NRR, LTV, trial conversion rate. Recognises the immediate impact of lifecycle campaigns on retention and revenue.",next:"Anticipates the impact of lifecycle decisions on NRR, churn and LTV. Integrates retention metrics into lifecycle strategy. Shapes the function's contribution to commercial outcomes."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback and uses it to improve lifecycle messaging. Focuses on delivering value at every stage of the customer journey.",next:"Champions the customer perspective in all lifecycle decisions. Ensures every programme change is evaluated through the lens of customer experience and long-term loyalty."},
+      {name:"Lifecycle Programme Execution",type:"Role-specific",now:"Executes lifecycle campaigns across activation, onboarding, retention and expansion stages. Follows defined playbooks and ensures sends are accurate, on-time and correctly segmented.",next:"Designs and owns the full lifecycle architecture — stages, triggers, segments, channels. Leads campaign execution end-to-end and ensures every communication is intentional and commercially impactful."},
+      {name:"Email & Automation Platform Mastery",type:"Role-specific",now:"Works with lifecycle and CRM tools (HubSpot, Braze, Iterable or similar) under guidance. Builds and sends campaigns following established templates and workflows.",next:"Deep expertise in lifecycle platforms. Leads tool optimisation and owns the automation architecture. Expert in segmentation, A/B testing frameworks and attribution modelling."},
+      {name:"Segmentation & Personalisation",type:"Role-specific",now:"Builds audience segments using established criteria. Ensures the right message reaches the right customer. Escalates complex segmentation challenges.",next:"Owns the segmentation strategy for the entire customer base. Designs dynamic, behaviour-based segments that power personalised journeys at scale."},
+      {name:"A/B Testing & Optimisation",type:"Role-specific",now:"Sets up and monitors A/B tests on subject lines, copy and timing. Identifies basic performance issues and applies simple optimisations to open rates, CTR and conversion.",next:"Defines the testing methodology and prioritisation framework for lifecycle. Designs multi-variable experiments, interprets results rigorously and translates learnings into programme-level improvements."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate lifecycle marketing objectives.",next:"Shapes lifecycle strategy to align with marketing and company growth objectives. Contributes to long-term retention and NRR planning."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Demonstrates working knowledge of Amenitiz product features and how they map to lifecycle stages. Communicates product value effectively in campaign copy.",next:"Aligns lifecycle communications with product positioning and feature releases. Ensures every message reflects deep understanding of how customers use Amenitiz."},
+      {name:"Cross-functional Influence",type:"Seniority-gated",now:"Collaborates clearly with Growth, Product, CS and Sales to gather inputs for lifecycle campaigns. Communicates campaign plans and results in a useful format.",next:"Drives alignment across Growth, Product, CS and Sales on lifecycle strategy. Ensures lifecycle is embedded in the customer journey end-to-end and influences roadmap and commercial decisions with retention data."},
+      {name:"Operational Excellence",type:"Seniority-gated",now:"Completes campaign tasks on time with guidance. Pays attention to detail in copy, segmentation and send configuration. Prioritises daily work.",next:"Optimises lifecycle programme performance across multiple workstreams simultaneously. Leads process improvement initiatives and sets quality and delivery benchmarks for the function."},
+    ]
+  },
+  video_specialist: {
+    label: "Video Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "senior_video_specialist",
+    nextLabel: "Senior Video Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["video_specialist", "senior_video_specialist", "video_lead"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes tasks on time with guidance. Prioritises daily work. Understands workflows and identifies inefficiencies. Pays attention to detail.",next:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors."},
+      {name:"Content Creation",type:"Role-specific",now:"Creates content with guidance using basic tools. Ensures adherence to brand guidelines.",next:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures content effectiveness using analytics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns projects with team and company priorities. Contributes to long-term planning."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution of straightforward plans."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses market dynamics to inform strategic decisions. Uses competitor insights to adjust business strategies."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and basic performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises multiple channels. Uses analytics to identify performance improvements. Ensures consistent messaging across all channels."},
+    ]
+  },
+  senior_video_specialist: {
+    label: "Senior Video Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "video_lead",
+    nextLabel: "Video Lead",
+    nextLevel: "IC3",
+    journeyIds: ["video_specialist", "senior_video_specialist", "video_lead"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail.",next:"Identifies and resolves systemic inefficiencies in video production. Sets quality standards for the team."},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures effectiveness using analytics.",next:"Leads content strategies aligned with organisational goals. Defines video best practices and monitors performance metrics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking.",next:"Drives innovation across video projects. Aligns creative initiatives with organisational priorities."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes strategic video initiatives, ensuring alignment with business goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation.",next:"Drives execution of complex video initiatives. Aligns project plans with strategic objectives."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Champions customer-centric video strategy. Ensures outputs align with customer needs and business objectives."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions.",next:"Leverages market insights to shape video and brand strategies. Guides team in adapting to trends."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify improvements.",next:"Develops strategies to maximise ROI for video content across all channels. Implements advanced tools."},
+    ]
+  },
+  graphic_designer: {
+    label: "Graphic Designer",
+    level: "IC2",
+    track: "IC",
+    nextId: "senior_graphic_designer",
+    nextLabel: "Senior Graphic Designer",
+    nextLevel: "IC3",
+    journeyIds: ["graphic_designer", "senior_graphic_designer", "design_lead", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes tasks on time with guidance. Prioritises daily work. Understands workflows and identifies inefficiencies. Pays attention to detail.",next:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors."},
+      {name:"Content Creation",type:"Role-specific",now:"Creates content with guidance using basic tools. Ensures adherence to brand guidelines.",next:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures content effectiveness using analytics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns projects with team and company priorities. Contributes to long-term planning."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution of straightforward plans."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses market dynamics to inform strategic decisions. Uses competitor insights to adjust business strategies."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and basic performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises multiple channels. Uses analytics to identify performance improvements. Ensures consistent messaging across all channels."},
+      {name:"User Experience (UX) Design",type:"Role-specific",now:"Learns and applies basic UX principles. Creates simple wireframes. Conducts basic user research.",next:"Designs user-friendly interfaces independently. Conducts user testing and integrates feedback. Ensures consistency in UX across products."},
+    ]
+  },
+  senior_graphic_designer: {
+    label: "Senior Graphic Designer",
+    level: "IC3",
+    track: "IC",
+    nextId: "design_lead",
+    nextLabel: "Design Lead",
+    nextLevel: "M3",
+    journeyIds: ["graphic_designer", "senior_graphic_designer", "design_lead", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises processes and balances multiple priorities efficiently.",next:"Identifies and resolves systemic inefficiencies. Sets quality standards for graphic design in the team."},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging content tailored to target audiences. Produces professional-quality content.",next:"Leads graphic design strategies aligned with organisational goals. Defines design best practices and monitors performance."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking.",next:"Drives design innovation across projects. Aligns creative initiatives with organisational priorities."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes strategic design initiatives, ensuring alignment with business goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation.",next:"Drives execution of complex design initiatives. Aligns plans with strategic objectives."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Champions customer-centric design. Ensures outputs align with customer needs and business objectives."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions.",next:"Leverages market insights to shape design and brand strategies."},
+      {name:"User Experience (UX) Design",type:"Role-specific",now:"Designs user-friendly interfaces independently. Conducts user testing and integrates feedback.",next:"Leads UX research and design for complex projects. Develops UX strategies aligned with business goals. Mentors team members on UX best practices."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify improvements.",next:"Develops strategies to maximise ROI for design content across all channels."},
+    ]
+  },
+  content_specialist: {
+    label: "Content Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "senior_content_specialist",
+    nextLabel: "Senior Content Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["content_specialist", "senior_content_specialist", "content_manager", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes tasks on time with guidance. Prioritises daily work. Understands workflows and identifies inefficiencies. Pays attention to detail.",next:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors."},
+      {name:"Content Creation",type:"Role-specific",now:"Creates content with guidance using basic tools. Ensures adherence to brand guidelines.",next:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures content effectiveness using analytics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns projects with team and company priorities. Contributes to long-term planning."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution of straightforward plans."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses market dynamics to inform strategic decisions. Uses competitor insights to adjust business strategies."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and basic performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises multiple channels. Uses analytics to identify performance improvements. Ensures consistent messaging across all channels."},
+    ]
+  },
+  senior_content_specialist: {
+    label: "Senior Content Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "content_manager",
+    nextLabel: "Content Manager",
+    nextLevel: "M4",
+    journeyIds: ["content_specialist", "senior_content_specialist", "content_manager", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises processes and balances multiple priorities efficiently.",next:"Sets team timelines and ensures critical tasks are delivered on time. Leads improvement initiatives and sets team productivity benchmarks."},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures effectiveness using analytics.",next:"Leads content strategies aligned with organisational goals. Defines content best practices. Monitors and improves content performance metrics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking.",next:"Drives innovation across content projects. Aligns creative initiatives with organisational priorities."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes strategic content initiatives, ensuring alignment with business goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation.",next:"Drives execution of complex content initiatives. Aligns project plans with strategic objectives."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Develops customer-focused content solutions that align with business objectives."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions.",next:"Leverages market insights to shape content and brand strategies. Guides team in adapting to market changes."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify improvements.",next:"Develops strategies to maximise ROI for content across all channels. Implements advanced tools and technologies."},
+    ]
+  },
+  social_media_specialist: {
+    label: "Social Media Specialist",
+    level: "IC2",
+    track: "IC",
+    nextId: "content_manager",
+    nextLabel: "Content Manager",
+    nextLevel: "M4",
+    journeyIds: ["social_media_specialist", "content_manager", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Plans and executes field marketing events and local activations. Manages vendors and budgets and coordinates with cross-functional teams to drive awareness and pipeline.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes tasks on time with guidance. Prioritises daily work. Understands workflows and identifies inefficiencies. Pays attention to detail.",next:"Optimises social media workflows. Balances multiple campaigns efficiently and proposes process improvements."},
+      {name:"Content Creation",type:"Role-specific",now:"Creates content with guidance using basic tools. Ensures adherence to brand guidelines.",next:"Develops engaging social media content tailored to target audiences. Produces professional-quality content. Measures content effectiveness using analytics."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative social content formats. Encourages creative thinking within the team."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns social media projects with team and company priorities. Contributes to long-term brand planning."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed editorial plans for social media. Manages content calendars and campaigns with increasing autonomy."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer communication problems and anticipates audience needs."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses social media market dynamics and competitor approaches to inform content strategy."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and basic performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises social media channels. Uses analytics to identify performance improvements. Ensures consistent messaging."},
+    ]
+  },
+  lifecycle_manager: {
+    label: "Lifecycle Manager",
+    level: "M4",
+    track: "Manager",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["lifecycle_specialist", "sr_lifecycle_specialist", "lifecycle_manager"],
+    summary: "Owns the strategy and execution of lifecycle marketing at Amenitiz. Defines the lifecycle architecture, leads campaign execution and continuously improves performance through data-driven iteration. Works with Product, Sales, CS and Growth to ensure every customer interaction is intentional and commercially impactful.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Applies advanced cohort analysis, funnel analysis and attribution to lifecycle data. Drives insights and actionable strategies. Builds dashboards and communicates performance clearly to leadership.",next:"—"},
+      {name:"Business Acumen",type:"Universal",now:"Anticipates the impact of lifecycle decisions on NRR, churn and LTV. Integrates retention metrics into lifecycle strategy. Shapes the function's contribution to commercial outcomes.",next:"—"},
+      {name:"Customer Centricity",type:"Universal",now:"Champions the customer perspective in all lifecycle decisions. Ensures every programme change is evaluated through the lens of customer experience and long-term loyalty.",next:"—"},
+      {name:"Lifecycle Programme Execution",type:"Role-specific",now:"Designs and owns the full lifecycle architecture — stages, triggers, segments, channels. Leads campaign execution end-to-end and ensures every communication is intentional and commercially impactful.",next:"—"},
+      {name:"Email & Automation Platform Mastery",type:"Role-specific",now:"Deep expertise in lifecycle platforms. Leads tool optimisation and owns the automation architecture. Expert in segmentation, A/B testing frameworks and attribution modelling.",next:"—"},
+      {name:"Segmentation & Personalisation",type:"Role-specific",now:"Owns the segmentation strategy for the entire customer base. Designs dynamic, behaviour-based segments that power personalised journeys at scale.",next:"—"},
+      {name:"A/B Testing & Optimisation",type:"Role-specific",now:"Defines the testing methodology and prioritisation framework for lifecycle. Designs multi-variable experiments and translates learnings into programme-level improvements.",next:"—"},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes lifecycle strategy to align with marketing and company growth objectives. Contributes to long-term retention and NRR planning.",next:"—"},
+      {name:"Product Knowledge",type:"Role-specific",now:"Aligns lifecycle communications with product positioning and feature releases. Ensures every message reflects deep understanding of how customers use Amenitiz.",next:"—"},
+      {name:"Cross-functional Influence",type:"Seniority-gated",now:"Drives alignment across Growth, Product, CS and Sales on lifecycle strategy. Ensures lifecycle is embedded in the customer journey end-to-end.",next:"—"},
+      {name:"Operational Excellence",type:"Seniority-gated",now:"Optimises lifecycle programme performance across multiple workstreams simultaneously. Leads process improvement initiatives and sets quality and delivery benchmarks.",next:"—"},
+      {name:"Team Coaching & Development",type:"Seniority-gated",now:"Creates a coaching culture that develops Lifecycle Specialists technically and strategically. Builds both hard skills (tooling, data, experimentation) and soft skills (cross-functional influence, storytelling).",next:"—"},
+      {name:"Risk Management",type:"Seniority-gated",now:"Assesses risks to lifecycle programme performance and ensures leadership has clear visibility into churn signals and at-risk cohorts before they become revenue problems.",next:"—"},
+    ]
+  },
+  content_manager: {
+    label: "Content Manager",
+    level: "M4",
+    track: "Manager",
+    nextId: "head_of_content_and_brand",
+    nextLabel: "Head of Content & Brand",
+    nextLevel: "M5",
+    journeyIds: ["content_manager", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Leads the content team, translating strategic priorities into editorial calendars, campaigns and channel execution. Ensures quality, scalability and brand alignment across all content outputs.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Applies advanced analysis to drive insights and actionable strategies. Creates scalable databases.",next:"Applies advanced analysis to drive insights and actionable strategies at company level."},
+      {name:"Innovation Mindset",type:"Universal",now:"Drives innovation across projects or departments. Aligns creative initiatives with organisational priorities.",next:"Drives innovation across the entire content and brand function. Aligns creative ambition with strategic priorities."},
+      {name:"Customer Centricity",type:"Universal",now:"Develops customer-focused solutions that align with business objectives.",next:"Champions a customer-first content strategy. Ensures every piece of content is evaluated through the lens of customer impact."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Sets team timelines and ensures critical tasks are delivered on time. Leads improvement initiatives.",next:"Establishes the operational excellence philosophy for the content function. Drives efficiency and scalability frameworks."},
+      {name:"Content Creation",type:"Role-specific",now:"Leads content strategies aligned with organisational goals. Defines content best practices. Monitors performance metrics.",next:"Leads content strategies aligned with company-wide goals. Defines content best practices. Monitors and improves performance metrics."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes strategic design and content initiatives, ensuring alignment with business goals.",next:"Shapes strategic initiatives for the entire content and brand function, ensuring alignment with business goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Drives execution of complex content initiatives. Aligns project plans with strategic objectives.",next:"Drives execution of complex content and brand initiatives. Aligns project plans with strategic objectives to maximise impact."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Leverages market insights to shape content strategies. Guides teams in adapting to market changes.",next:"Leverages market insights to shape product and brand strategies. Guides the entire content function in adapting to market changes."},
+      {name:"User Experience (UX) Design",type:"Role-specific",now:"Leads UX research and design for complex projects. Develops UX strategies aligned with business goals.",next:"Leads UX strategy at company level. Ensures all content and design decisions optimise the user experience."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Develops strategies to maximise ROI across all channels. Implements advanced tools.",next:"Develops strategies to maximise ROI across all content and brand channels. Implements advanced tools and technologies."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Influences cross-functional teams and drives consensus for design and content initiatives.",next:"Influences cross-functional teams and drives consensus for the entire content and brand strategy."},
+    ]
+  },
+  head_of_content_and_brand: {
+    label: "Head of Content & Brand",
+    level: "M5",
+    track: "Manager",
+    nextId: "vp_of_marketing",
+    nextLabel: "VP of Marketing",
+    nextLevel: "VP",
+    journeyIds: ["content_manager", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Develops and executes a comprehensive content strategy that drives customer acquisition and strengthens brand awareness. Leads the Content Team and Creative Studio, ensuring compelling storytelling across all channels.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Applies advanced analysis to drive insights and actionable strategies at company level.",next:"—"},
+      {name:"Innovation Mindset",type:"Universal",now:"Drives innovation across the entire content and brand function. Aligns creative ambition with strategic priorities.",next:"—"},
+      {name:"Customer Centricity",type:"Universal",now:"Champions a customer-first content strategy across the organisation.",next:"—"},
+      {name:"Operational Excellence",type:"Role-specific",now:"Establishes the operational excellence philosophy for the content function. Drives efficiency and scalability frameworks.",next:"—"},
+      {name:"Content Creation",type:"Role-specific",now:"Leads content strategies aligned with company-wide goals. Defines content best practices. Monitors and improves performance metrics.",next:"—"},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes strategic initiatives for the entire content and brand function.",next:"—"},
+      {name:"Planning and Execution",type:"Role-specific",now:"Drives execution of complex content and brand initiatives. Aligns plans with strategic objectives.",next:"—"},
+      {name:"Market Knowledge",type:"Role-specific",now:"Leverages market insights to shape product and brand strategies. Guides the entire content function.",next:"—"},
+      {name:"User Experience (UX) Design",type:"Role-specific",now:"Leads UX strategy at company level. Ensures all content and design decisions optimise the user experience.",next:"—"},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Develops strategies to maximise ROI across all content and brand channels.",next:"—"},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Influences cross-functional teams and drives consensus for the entire content and brand strategy.",next:"—"},
+    ]
+  },
+  design_lead: {
+    label: "Design Lead",
+    level: "M3",
+    track: "Manager",
+    nextId: "head_of_content_and_brand",
+    nextLabel: "Head of Content & Brand",
+    nextLevel: "M5",
+    journeyIds: ["senior_graphic_designer", "design_lead", "head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Leads the design team, ensuring creative output meets brand standards and campaign objectives. Mentors junior designers and manages day-to-day production workflows across graphic, motion and video content.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail.",next:"Sets team timelines and ensures critical tasks are delivered on time. Leads improvement initiatives and sets team productivity benchmarks."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking within the team.",next:"Drives innovation across projects. Aligns creative initiatives with organisational priorities. Monitors success against defined KPIs."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"Develops customer-focused creative solutions that align with business objectives."},
+      {name:"Content Creation",type:"Role-specific",now:"Develops engaging content tailored to target audiences. Produces professional-quality content. Measures effectiveness using analytics.",next:"Leads content strategies aligned with organisational goals. Defines content best practices. Monitors and improves performance metrics."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns projects with team and company priorities. Contributes to long-term planning.",next:"Shapes strategic design initiatives, ensuring alignment with business goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution.",next:"Drives execution of complex design initiatives. Aligns project plans with strategic objectives to maximise impact."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market dynamics to inform strategic decisions. Uses competitor insights to adjust strategies.",next:"Leverages market insights to shape design and brand strategies. Guides teams in adapting to market changes."},
+      {name:"User Experience (UX) Design",type:"Role-specific",now:"Designs user-friendly interfaces independently. Conducts user testing and integrates feedback. Ensures consistency in UX across products.",next:"Leads UX research and design for complex projects. Develops UX strategies aligned with business goals. Mentors team members on UX best practices."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises multiple channels. Uses analytics to identify improvements. Ensures consistent messaging.",next:"Develops strategies to maximise ROI for design content across all channels. Implements advanced tools."},
+      {name:"Analytical Thinking",type:"Seniority-gated",now:"Analyses data effectively to inform decisions and solve problems.",next:"Applies advanced analysis to drive insights and actionable strategies."},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Persuades stakeholders through logical reasoning and data-driven arguments.",next:"Influences cross-functional teams and drives consensus for design and content initiatives."},
+    ]
+  },
+  video_lead: {
+    label: "Video Lead",
+    level: "IC3",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["video_specialist", "senior_video_specialist", "video_lead"],
+    summary: "Leads the video production function, overseeing the creative direction and execution of all video content across marketing campaigns. Mentors junior and mid-level video specialists, manages production workflows and ensures video output aligns with brand standards and campaign objectives. Combines hands-on production expertise with team leadership and cross-functional collaboration.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises video production processes and balances multiple projects efficiently. Maintains high attention to detail across all productions.",next:"Sets production standards and delivery benchmarks for the video team. Identifies systemic inefficiencies and implements scalable solutions."},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative video formats and production approaches. Encourages creative thinking within the team.",next:"Drives video innovation, staying ahead of platform trends and emerging formats. Aligns creative ambition with organisational priorities."},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively anticipates audience needs and uses insights to improve video content.",next:"Champions audience-centric video strategy. Ensures all video outputs are evaluated through the lens of customer impact and brand perception."},
+      {name:"Content Creation",type:"Role-specific",now:"Leads the creative direction and execution of major video projects. Produces professional-quality content that meets measurable performance goals.",next:"Leads video content strategy aligned with organisational goals. Defines production best practices. Monitors content effectiveness and drives continuous improvement."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Aligns video projects with team and company priorities. Contributes to long-term content planning.",next:"Shapes the video content strategy, ensuring alignment with broader marketing and brand goals."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Creates detailed production plans, optimising resource allocation. Ensures timely execution across multiple projects simultaneously.",next:"Drives execution of complex, multi-format video initiatives. Manages production timelines, budgets and external vendors effectively."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Analyses market trends and competitor video approaches to inform creative strategy.",next:"Leverages market intelligence to define Amenitiz's video positioning. Guides the team in adopting emerging formats and platform best practices."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Manages and optimises video content across multiple channels. Uses analytics to identify performance improvements.",next:"Develops video strategies to maximise engagement and ROI across all channels. Implements advanced production tools and technologies."},
+      {name:"Team Enablement & Mentorship",type:"Seniority-gated",now:"Shares best practices with junior video specialists. Acts as escalation point for creative and technical challenges.",next:"Provides structured mentoring to junior and mid-level video specialists. Runs creative reviews and coaching sessions. Builds team capability and documents production standards."},
+      {name:"Analytical Thinking",type:"Seniority-gated",now:"Analyses video performance data to identify trends and inform creative decisions.",next:"Applies data-driven insights to video strategy. Builds reporting frameworks and communicates performance clearly to leadership."},
+    ]
+  },
+  marketing_operations_analyst: {
+    label: "Marketing Operations Analyst",
+    level: "IC2",
+    track: "IC",
+    nextId: "marketing_operations_specialist",
+    nextLabel: "Marketing Operations Specialist",
+    nextLevel: "IC3",
+    journeyIds: ["marketing_operations_analyst", "marketing_operations_specialist", "senior_marketing_operations_specialist"],
+    summary: "Supports the efficiency of marketing processes by assisting in managing automation tools, optimising data flows and tracking campaign performance. Works closely with the Marketing team to ensure seamless execution of marketing operations, data integrity and accurate reporting.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Completes tasks on time with guidance. Prioritises daily work. Understands workflows and identifies inefficiencies. Pays attention to detail.",next:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors."},
+      {name:"Analytical Thinking",type:"Universal",now:"Collects and interprets data to identify trends or patterns with supervision.",next:"Analyses data effectively to inform decisions and solve problems."},
+      {name:"Performance Optimisation",type:"Universal",now:"Identifies basic performance issues and applies simple optimisations.",next:"Optimises systems for performance, identifying bottlenecks and implementing solutions."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Navigates CRM to log interactions, update records and follow established workflows. Learns basic CRM configuration under supervision.",next:"Manages CRM configuration elements such as properties, lists, workflows, scoring inputs and segmentation logic. Ensures data hygiene through regular audits."},
+      {name:"Lifecycle Management",type:"Role-specific",now:"Understands basic lifecycle stages and how marketing automation supports lead nurturing. Executes predefined nurturing flows under guidance.",next:"Manages lifecycle mechanics: routing rules, scoring updates, SLA execution and nurturing flows. Identifies inefficiencies in lifecycle transitions and proposes improvements."},
+      {name:"Tracking & Tagging",type:"Role-specific",now:"Understands basic tracking and tagging concepts. Assists in implementing UTM conventions and reports discrepancies.",next:"Configures tags, triggers and events independently in GTM and similar tools. Ensures tracking accuracy across campaigns and channels. Troubleshoots tracking issues."},
+      {name:"Connectivity Optimisation",type:"Role-specific",now:"Follows established integration guidelines and uses predefined templates. Reports connectivity issues to seniors.",next:"Implements basic tracking guidelines and uses predefined tag templates. Follows established UTM conventions and reports discrepancies in tracking."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution of straightforward plans."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Demonstrates active listening and empathy. Addresses immediate needs and resolves minor conflicts constructively.",next:"Maintains strong relationships by understanding and addressing the complex needs of stakeholders. Resolves interpersonal issues and promotes collaboration."},
+    ]
+  },
+  marketing_operations_specialist: {
+    label: "Marketing Operations Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "senior_marketing_operations_specialist",
+    nextLabel: "Senior Marketing Operations Specialist",
+    nextLevel: "IC4",
+    journeyIds: ["marketing_operations_analyst", "marketing_operations_specialist", "senior_marketing_operations_specialist"],
+    summary: "Ensures the efficiency of marketing processes by managing automation tools, optimising data flows and tracking campaign performance. Focuses on maintaining the marketing tech stack, improving lead management processes and delivering actionable insights to support data-driven decisions.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors.",next:"Identifies systemic inefficiencies and designs scalable solutions. Leads process improvement initiatives across the marketing operations function."},
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"Applies advanced analysis to drive insights and actionable strategies. Builds scalable reporting frameworks that are clean and reliable."},
+      {name:"Performance Optimisation",type:"Universal",now:"Optimises systems for performance, identifying bottlenecks and implementing solutions.",next:"Drives performance optimisation strategies across the full marketing tech stack. Diagnoses complex issues and implements strategic solutions."},
+      {name:"CRM Architecture",type:"Role-specific",now:"Manages CRM configuration elements such as properties, lists, workflows, scoring inputs and segmentation logic. Ensures data hygiene through regular audits.",next:"Leads CRM architecture design and optimisation. Owns data governance and ensures the CRM is a reliable, scalable foundation for marketing and sales."},
+      {name:"Lifecycle Management",type:"Role-specific",now:"Manages lifecycle mechanics: routing rules, scoring updates, SLA execution and nurturing flows. Identifies inefficiencies in lifecycle transitions.",next:"Owns the full lifecycle marketing architecture. Designs and optimises complex multi-stage nurturing programmes. Ensures lifecycle mechanics scale with business growth."},
+      {name:"Tracking & Tagging",type:"Role-specific",now:"Configures tags, triggers and events independently in GTM and similar tools. Ensures tracking accuracy across campaigns and channels.",next:"Leads the tracking and tagging strategy for the marketing function. Designs scalable frameworks, ensures full attribution accuracy and governs tag management across all channels."},
+      {name:"Connectivity Optimisation",type:"Role-specific",now:"Implements basic tracking guidelines and uses predefined tag templates. Follows established UTM conventions.",next:"Designs and owns the connectivity architecture between marketing tools and data systems. Leads integration projects with CRM, BI tools and ad platforms."},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Creates detailed plans for projects, optimising resource allocation. Ensures timely execution of straightforward plans.",next:"Drives execution of complex marketing operations initiatives. Leads projects end-to-end with clear milestones and impact tracking."},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Maintains strong relationships by understanding and addressing the complex needs of stakeholders.",next:"Acts as the trusted operational partner for Marketing, Sales and Data teams. Builds cross-functional alignment on marketing operations priorities."},
+    ]
+  },
+  senior_marketing_operations_specialist: {
+    label: "Senior Marketing Operations Specialist",
+    level: "IC4",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["marketing_operations_analyst", "marketing_operations_specialist", "senior_marketing_operations_specialist"],
+    summary: "Plays a key role in optimising marketing processes by leading automation strategies, enhancing data flows and driving performance analytics. Involves designing scalable marketing systems, managing complex integrations and providing strategic insights to improve marketing efficiency and ROI.",
+    competencies: [
+      {name:"Operational Excellence",type:"Universal",now:"Identifies systemic inefficiencies and designs scalable solutions. Leads process improvement initiatives across the marketing operations function.",next:"—"},
+      {name:"Analytical Thinking",type:"Universal",now:"Applies advanced analysis to drive insights and actionable strategies. Builds scalable reporting frameworks.",next:"—"},
+      {name:"Performance Optimisation",type:"Universal",now:"Drives performance optimisation strategies across the full marketing tech stack. Diagnoses complex issues and implements strategic solutions.",next:"—"},
+      {name:"CRM Architecture",type:"Role-specific",now:"Leads CRM architecture design and optimisation. Owns data governance and ensures the CRM is a reliable, scalable foundation for marketing and sales.",next:"—"},
+      {name:"Lifecycle Management",type:"Role-specific",now:"Owns the full lifecycle marketing architecture. Designs and optimises complex multi-stage nurturing programmes. Ensures lifecycle mechanics scale with business growth.",next:"—"},
+      {name:"Tracking & Tagging",type:"Role-specific",now:"Leads the tracking and tagging strategy for the marketing function. Designs scalable frameworks, ensures full attribution accuracy and governs tag management across all channels.",next:"—"},
+      {name:"Connectivity Optimisation",type:"Role-specific",now:"Designs and owns the connectivity architecture between marketing tools and data systems. Leads integration projects with CRM, BI tools and ad platforms.",next:"—"},
+      {name:"Planning & Execution",type:"Seniority-gated",now:"Drives execution of complex marketing operations initiatives. Leads projects end-to-end with clear milestones and impact tracking.",next:"—"},
+      {name:"Relationship Management",type:"Seniority-gated",now:"Acts as the trusted operational partner for Marketing, Sales and Data teams. Builds cross-functional alignment on marketing operations priorities.",next:"—"},
+      {name:"Strategic Thinking",type:"Seniority-gated",now:"Shapes the marketing operations strategy to align with company growth objectives. Contributes to long-term martech and data architecture planning.",next:"—"},
+    ]
+  },
+  vp_of_marketing: {
+    label: "VP of Marketing",
+    level: "VP",
+    track: "Manager",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["head_of_content_and_brand", "vp_of_marketing"],
+    summary: "Leads and executes the company's marketing strategy, focusing on scaling growth through demand generation, building and leveraging the brand at scale and supporting international expansion. Owns the messaging and tone of voice from first contact all across the customer journey. Drives customer acquisition, optimises conversion rates and customer lifetime value, and leads a high-performing marketing team across all functions.",
+    competencies: [
+      {name:"Strategic Vision",type:"Universal",now:"Develops and communicates a clear, long-term marketing vision aligned with company goals and market trends. Defines strategies for product-market fit in new geographies and roadmaps what is needed to bridge gaps.",next:"—"},
+      {name:"Data-Driven Decision Making",type:"Universal",now:"Leverages data and analytics to inform all marketing strategies, optimise performance and measure ROI across every activity and campaign. Finance is never an afterthought — every initiative has a clear payback framework.",next:"—"},
+      {name:"Cross-functional Collaboration",type:"Universal",now:"Works closely with Sales, Product and Customer Success to ensure alignment and shared ownership of outcomes. Collaborates with the executive team to contribute marketing insights to overall company strategy.",next:"—"},
+      {name:"Growth & Demand Generation",type:"Role-specific",now:"Drives customer acquisition through effective demand generation across digital marketing, content, events and partnerships. Owns and efficiently scales the marketing budget, optimising channel mix to hit or exceed growth targets. Measures performance and ROI of all activities using data-driven insights.",next:"—"},
+      {name:"Brand Management",type:"Role-specific",now:"Develops and maintains a strong brand identity that resonates across diverse international markets. Oversees brand messaging and positioning strategies. Ensures brand consistency across all channels and touchpoints.",next:"—"},
+      {name:"Go-to-Market Strategy",type:"Role-specific",now:"Creates and owns the GTM strategy for new products and features, ensuring successful launches. Defines strategies to assess product-market fit in new markets ahead of time and aligns with Product on roadmap priorities.",next:"—"},
+      {name:"Business Acumen",type:"Role-specific",now:"Deep understanding of SaaS growth economics: CAC payback, LTV/CAC, inbound NMRR, NRR and conversion rates. Shapes business strategy with marketing intelligence and contributes to board and investor-level discussions.",next:"—"},
+      {name:"Market Knowledge",type:"Role-specific",now:"Develops comprehensive strategies based on deep understanding of the hospitality SaaS market across Europe, LATAM and the US. Aligns business objectives with market opportunities and competitive dynamics.",next:"—"},
+      {name:"Leadership & Team Building",type:"Seniority-gated",now:"Recruits, builds and leads a high-performing marketing team across all functions. Provides mentorship, coaching and professional development. Establishes KPIs and performance metrics for the team. Fosters a culture of collaboration, innovation and accountability.",next:"—"},
+      {name:"Execution Excellence",type:"Seniority-gated",now:"Strong project management and execution discipline in a fast-paced, dynamic environment. Ensures every strategic initiative is translated into a clear plan with owners, timelines and measurable outcomes.",next:"—"},
+      {name:"Influence & Persuasion",type:"Seniority-gated",now:"Champions a customer-centric approach across the organisation. Influences key stakeholders at executive and board level with compelling, data-backed narratives. Serves as a role model for the company's culture and values.",next:"—"},
+    ]
+  },
+  performance_marketing_manager: {
+    label: "Performance Marketing Manager",
+    level: "IC2",
+    track: "IC",
+    nextId: "senior_performance_marketing_manager",
+    nextLabel: "Senior Performance Marketing Manager",
+    nextLevel: "IC3",
+    journeyIds: ["performance_marketing_manager", "senior_performance_marketing_manager", "sr_performance_marketing_manager_expert"],
+    summary: "Executes and optimises paid and organic campaigns to improve search visibility and drive user acquisition. Execution-driven role working on keyword research, campaign management and reporting, building toward strategic ownership.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Collects and interprets data to identify trends or patterns with supervision.",next:"Analyses data effectively to inform decisions and solve problems."},
+      {name:"Business Acumen",type:"Universal",now:"Understands the company's organisational structure. Knows key SaaS and hospitality metrics (CAC, LTV, MRR, churn rate). Recognises the immediate impact of their work.",next:"Applies knowledge of SaaS metrics in decision-making. Understands the broader implications of their work. Fully grasps company operations and structure."},
+      {name:"Innovation Mindset",type:"Universal",now:"Proposes simple improvements to existing processes. Applies creativity to solve immediate challenges.",next:"Identifies and implements innovative solutions to challenges. Encourages creative thinking within the team."},
+      {name:"Customer Centricity",type:"Universal",now:"Actively listens to customer feedback, understands customer needs and focuses on delivering value.",next:"Proactively solves customer problems and anticipates needs."},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Has proficiency in analytics platforms and expertise in budgeting and bid management.",next:"Previous ones and has expertise in attribution and tracking solutions."},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Identifies basic performance issues and applies simple optimisations.",next:"Optimises systems for performance, identifying bottlenecks and implementing solutions."},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Understands key marketing channels and performance metrics. Manages performance in a single channel with guidance.",next:"Manages and optimises multiple channels. Uses analytics to identify performance improvements. Ensures consistent messaging across all channels."},
+      {name:"Operational Excellence",type:"Role-specific",now:"Completes tasks on time with guidance. Prioritises daily work. Pays attention to detail.",next:"Optimises processes and balances multiple priorities efficiently. Maintains high attention to detail, identifying and correcting errors."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Understands team goals and works toward immediate objectives.",next:"Aligns projects with team and company priorities. Contributes to long-term planning."},
+      {name:"Market Knowledge",type:"Role-specific",now:"Understands market trends, competitor activities and industry basics.",next:"Analyses market dynamics to inform strategic decisions. Uses competitor insights to adjust business strategies."},
+      {name:"Planning and Execution",type:"Role-specific",now:"Develops basic plans to meet objectives. Manages resources effectively for small-scale projects.",next:"Creates detailed plans for projects, optimising resource allocation. Navigates uncertainty effectively."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Demonstrates basic understanding of product features and use cases.",next:"Applies in-depth product knowledge to meet customer needs. Aligns product knowledge with customer solutions and business goals."},
+    ]
+  },
+  sr_performance_marketing_manager_expert: {
+    label: "Sr Performance Marketing Manager Expert",
+    level: "IC4",
+    track: "IC",
+    nextId: "",
+    nextLabel: "—",
+    nextLevel: "—",
+    journeyIds: ["performance_marketing_manager", "senior_performance_marketing_manager", "sr_performance_marketing_manager_expert"],
+    summary: "Expert in performance marketing with mastery across paid and organic channels. Leads complex multi-channel strategies, defines attribution frameworks and drives growth disciplines beyond paid media.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Analyses data effectively to inform decisions and solve problems.",next:"—"},
+      {name:"Business Acumen",type:"Universal",now:"Applies knowledge of SaaS metrics in decision-making. Fully grasps company operations and structure.",next:"—"},
+      {name:"Innovation Mindset",type:"Universal",now:"Identifies and implements innovative solutions. Encourages creative thinking within the team.",next:"—"},
+      {name:"Customer Centricity",type:"Universal",now:"Proactively solves customer problems and anticipates needs.",next:"—"},
+      {name:"Team Technical Competence",type:"Role-specific",now:"Previous ones and has expertise in attribution and tracking solutions. Mastery of all performance disciplines outside of paid marketing. Defines attribution standards for the company.",next:"—"},
+      {name:"Performance Optimisation",type:"Role-specific",now:"Drives performance-focused strategies across channels, ensuring scalability and efficiency at company level.",next:"—"},
+      {name:"Channel Knowledge",type:"Role-specific",now:"Develops strategies to maximise ROI across all channels. Implements advanced tools and technologies to enhance performance.",next:"—"},
+      {name:"Operational Excellence",type:"Role-specific",now:"Leads improvement initiatives and sets team productivity benchmarks. Analyses complex processes to identify strategic improvements.",next:"—"},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes strategic initiatives, ensuring alignment with business goals.",next:"—"},
+      {name:"Market Knowledge",type:"Role-specific",now:"Leverages market insights to shape performance marketing strategy and advise on business positioning.",next:"—"},
+      {name:"Planning and Execution",type:"Role-specific",now:"Drives execution of complex multi-channel initiatives. Aligns plans with strategic objectives to maximise impact.",next:"—"},
+      {name:"Product Knowledge",type:"Role-specific",now:"Aligns product expertise with strategic business objectives.",next:"—"},
+    ]
+  },
+  sr_lifecycle_specialist: {
+    label: "Sr Lifecycle Specialist",
+    level: "IC3",
+    track: "IC",
+    nextId: "lifecycle_manager",
+    nextLabel: "Lifecycle Manager",
+    nextLevel: "M4",
+    journeyIds: ["lifecycle_specialist", "sr_lifecycle_specialist", "lifecycle_manager"],
+    summary: "Takes ownership of lifecycle marketing strategy and execution with autonomy. Designs and optimises the full lifecycle programme — activation, onboarding, retention, expansion — and acts as a mentor for junior lifecycle marketers. Drives continuous improvement through data, experimentation and cross-functional collaboration.",
+    competencies: [
+      {name:"Analytical Thinking",type:"Universal",now:"Applies advanced cohort analysis, funnel analysis and attribution to lifecycle data. Drives insights and actionable strategies. Builds dashboards and communicates performance clearly to leadership.",next:"Defines the analytics framework for the lifecycle function. Ensures lifecycle data drives strategic decisions and is integrated into company-level reporting."},
+      {name:"Business Acumen",type:"Universal",now:"Anticipates the impact of lifecycle decisions on NRR, churn and LTV. Integrates retention metrics into lifecycle strategy.",next:"Integrates lifecycle performance into company-level commercial planning. Shapes how the function contributes to NRR, expansion revenue and retention targets."},
+      {name:"Customer Centricity",type:"Universal",now:"Champions the customer perspective in all lifecycle decisions. Ensures every programme change is evaluated through the lens of customer experience and long-term loyalty.",next:"Defines the customer experience philosophy for the lifecycle function. Ensures every automation and communication is intentional, valuable and builds long-term loyalty."},
+      {name:"Lifecycle Programme Execution",type:"Role-specific",now:"Designs and owns the full lifecycle architecture — stages, triggers, segments, channels. Leads campaign execution end-to-end and ensures every communication is intentional and commercially impactful.",next:"Owns the lifecycle programme strategy end-to-end. Defines the architecture, leads complex programme redesigns and ensures the lifecycle function scales with the business."},
+      {name:"Email & Automation Platform Mastery",type:"Role-specific",now:"Deep expertise in lifecycle platforms. Leads tool optimisation and owns the automation architecture. Expert in segmentation, A/B testing frameworks and attribution modelling.",next:"Defines the lifecycle technology strategy. Leads adoption of new tools, builds automation at scale and ensures the team leverages AI as a core productivity multiplier."},
+      {name:"Segmentation & Personalisation",type:"Role-specific",now:"Owns the segmentation strategy for the entire customer base. Designs dynamic, behaviour-based segments that power personalised journeys at scale.",next:"Defines the personalisation philosophy for the function. Ensures segmentation is sophisticated, data-driven and translates into measurable commercial impact."},
+      {name:"A/B Testing & Optimisation",type:"Role-specific",now:"Defines the testing methodology and prioritisation framework for lifecycle. Designs multi-variable experiments and translates learnings into programme-level improvements.",next:"Builds a continuous experimentation culture. Ensures every lifecycle decision is tested, measured and improved systematically."},
+      {name:"Strategic Thinking",type:"Role-specific",now:"Shapes lifecycle strategy to align with marketing and company growth objectives. Contributes to long-term retention and NRR planning.",next:"Connects lifecycle strategy to the company's long-term commercial vision. Influences product, sales and CS strategy with lifecycle intelligence."},
+      {name:"Product Knowledge",type:"Role-specific",now:"Aligns lifecycle communications with product positioning and feature releases.",next:"Shapes how product releases are communicated through lifecycle. Partners with Product on activation and adoption strategies."},
+      {name:"Cross-functional Influence",type:"Seniority-gated",now:"Drives alignment across Growth, Product, CS and Sales on lifecycle strategy.",next:"Acts as the lifecycle authority across the business. Ensures lifecycle is embedded in all customer-facing decisions and influences roadmap priorities with retention data."},
+      {name:"Operational Excellence",type:"Seniority-gated",now:"Optimises lifecycle programme performance across multiple workstreams simultaneously.",next:"Defines operational standards for the lifecycle function. Leads complex process redesigns and drives continuous improvement culture."},
+      {name:"Team Enablement & Mentorship",type:"Seniority-gated",now:"Shares best practices with Lifecycle Specialists. Acts as escalation point for complex campaign and technical challenges.",next:"Provides structured mentoring to Lifecycle Specialists. Builds team capability through coaching, stretch assignments and documentation of lifecycle standards."},
+    ]
+  },
+};
+
+const groups = [
+  {tag: "Growth", ids: ["performance_marketing_manager","senior_performance_marketing_manager","sr_performance_marketing_manager_expert","seo_specialist","seo_manager","seo_expert","senior_cro_specialist","cro_expert","product_marketing_manager","senior_product_marketing_manager","lifecycle_specialist","sr_lifecycle_specialist"]},
+  {tag: "Content", ids: ["video_specialist","senior_video_specialist","video_lead","graphic_designer","senior_graphic_designer","content_specialist","senior_content_specialist","social_media_specialist"]},
+  {tag: "Ops", ids: ["marketing_operations_analyst","marketing_operations_specialist","senior_marketing_operations_specialist"]},
+  {tag: "Manager", ids: ["design_lead","lifecycle_manager","content_manager","head_of_content_and_brand","vp_of_marketing"]},
+];
+
+function badge(type){
+  if(type===U)return'<span class="badge b-u">universal</span>';
+  if(type===R)return'<span class="badge b-r">role-specific</span>';
+  return'<span class="badge b-s">seniority-gated</span>';
+}
+
+function render(roleId){
+  const role=roles[roleId];
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('active',b.dataset.id===roleId));
+  const jEl=document.getElementById('journey');
+  jEl.innerHTML='';
+  const ids=role.journeyIds;
+  const ci=ids.indexOf(roleId);
+  ids.forEach((id,i)=>{
+    const r=roles[id];
+    const cls=i<ci?'j-past':i===ci?'j-current':i===ci+1?'j-next':'j-future';
+    const lc=i===ci?'current':i===ci+1?'next':'';
+    jEl.innerHTML+=`<div class="jstep"><div class="jcircle ${cls}">${r.level}</div><div class="jlabel ${lc}">${r.label}</div></div>`;
+    if(i<ids.length-1) jEl.innerHTML+=`<div class="jarrow ${i===ci?'active':''}"></div>`;
+  });
+  document.getElementById('roleSummary').innerHTML=`<strong>${role.label} — ${role.level} · ${role.track==='Manager'?'manager track':'IC track'}</strong>${role.summary}`;
+  const nextLabel=role.nextId?`${role.nextLabel} — ${role.nextLevel}`:`${role.nextLabel}`;
+  let nowRows='',nextRows='';
+  role.competencies.forEach(c=>{
+    const isNA=c.now.startsWith('Not yet applicable');
+    nowRows+=`<div class="comp-row"><div class="comp-name">${c.name} ${badge(c.type)}</div><div class="${isNA?'comp-na':'comp-desc'}">${c.now}</div></div>`;
+    nextRows+=`<div class="comp-row"><div class="comp-name">${c.name}${c.nextNew?' <span class="badge b-new">new</span>':''}</div><div class="comp-desc">${c.next}</div></div>`;
+  });
+  document.getElementById('comparison').innerHTML=`
+    <div>
+      <div class="col-header col-now">${role.label} — ${role.level} · now</div>
+      <div class="col-body">${nowRows}</div>
+    </div>
+    <div>
+      <div class="col-header col-next">${nextLabel} · next</div>
+      <div class="col-body">${nextRows}</div>
+    </div>`;
+}
+
+const groupsEl=document.getElementById('roleGroups');
+groups.forEach(g=>{
+  const row=document.createElement('div');
+  row.className='role-group';
+  row.innerHTML=`<span class="group-tag">${g.tag}</span>`;
+  g.ids.forEach(id=>{
+    const r=roles[id];
+    const btn=document.createElement('button');
+    btn.className='role-btn';
+    btn.dataset.id=id;
+    btn.textContent=`${r.label} (${r.level})`;
+    btn.onclick=()=>render(id);
+    row.appendChild(btn);
+  });
+  groupsEl.appendChild(row);
+});
+
+render('performance_marketing_manager');
+</script>
+</body>
+</html>
